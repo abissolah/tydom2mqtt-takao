@@ -3,7 +3,7 @@ FROM ${BUILD_FROM}
 
 WORKDIR /app
 
-COPY tydom2mqtt_takao/run.sh /run.sh
+COPY run.sh /run.sh
 COPY app/ /app/
 
 RUN apk add --no-cache python3 py3-pip \

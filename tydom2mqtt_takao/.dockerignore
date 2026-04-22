@@ -1,0 +1,6 @@
+app/.venv
+app/.env
+app/run-local.cmd
+app/requirements.dev.txt
+app/__pycache__
+app/**/*.pyc
