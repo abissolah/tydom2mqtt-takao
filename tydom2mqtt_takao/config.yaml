@@ -1,0 +1,45 @@
+name: "Tydom2MQTT Takao"
+version: "0.1.0"
+slug: "tydom2mqtt_takao"
+description: "Bridge Tydom vers MQTT avec support Takao"
+url: "https://github.com/abissolah/tydom2mqtt-takao"
+startup: services
+boot: auto
+init: false
+host_network: true
+map:
+  - type: addon_config
+options:
+  LOG_LEVEL: "INFO"
+  TYDOM_MAC: ""
+  TYDOM_IP: "mediation.tydom.com"
+  TYDOM_PASSWORD: ""
+  DELTADORE_LOGIN: ""
+  DELTADORE_PASSWORD: ""
+  TYDOM_POLLING_INTERVAL: 300
+  TYDOM_ALARM_PIN: ""
+  TYDOM_ALARM_HOME_ZONE: 1
+  TYDOM_ALARM_NIGHT_ZONE: 2
+  MQTT_HOST: "homeassistant"
+  MQTT_PORT: 1883
+  MQTT_USER: ""
+  MQTT_PASSWORD: ""
+  MQTT_SSL: false
+  LOG_RAW_TYDOM_DATA: false
+schema:
+  LOG_LEVEL: list(DEBUG|INFO|WARNING|ERROR)
+  TYDOM_MAC: str
+  TYDOM_IP: str
+  TYDOM_PASSWORD: str?
+  DELTADORE_LOGIN: str?
+  DELTADORE_PASSWORD: str?
+  TYDOM_POLLING_INTERVAL: int(5,)
+  TYDOM_ALARM_PIN: str?
+  TYDOM_ALARM_HOME_ZONE: int(1,)
+  TYDOM_ALARM_NIGHT_ZONE: int(1,)
+  MQTT_HOST: str
+  MQTT_PORT: int(1,65535)
+  MQTT_USER: str?
+  MQTT_PASSWORD: str?
+  MQTT_SSL: bool
+  LOG_RAW_TYDOM_DATA: bool
