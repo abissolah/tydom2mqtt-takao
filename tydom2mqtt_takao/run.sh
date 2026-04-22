@@ -26,4 +26,4 @@ if [ -f "$OPTIONS_FILE" ]; then
   export MQTT_HOST MQTT_PORT MQTT_USER MQTT_PASSWORD MQTT_SSL LOG_RAW_TYDOM_DATA
 fi
 
-exec python -u /app/main.py
+exec /opt/venv/bin/python -u /app/main.py

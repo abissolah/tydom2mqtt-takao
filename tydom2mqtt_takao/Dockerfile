@@ -8,6 +8,7 @@ COPY app/ /app/
 
 RUN apk add --no-cache python3 py3-pip \
     && chmod +x /run.sh \
-    && pip3 install --no-cache-dir -r /app/requirements.txt
+    && python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -r /app/requirements.txt
 
 CMD ["/run.sh"]
