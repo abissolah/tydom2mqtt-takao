@@ -43,3 +43,10 @@ schema:
   MQTT_PASSWORD: str?
   MQTT_SSL: bool
   LOG_RAW_TYDOM_DATA: bool
+  
+arch:
+  - amd64
+  - aarch64
+  - armv7
+  - armhf
+  - i386
