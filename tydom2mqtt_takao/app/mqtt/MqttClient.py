@@ -15,6 +15,7 @@ from sensors.Light import Light
 from sensors.Switch import Switch
 from sensors.ShHvac import ShHvac
 from sensors.AutomaticDoor import AutomaticDoor
+from sensors.Takao import Takao
 
 logger = logging.getLogger(__name__)
 
@@ -246,6 +247,38 @@ class MqttClient:
                 asked_state=value,
                 home_zone=self.home_zone,
                 night_zone=self.night_zone,
+            )
+
+        elif "set_takao_setpoint" in str(topic):
+            value = json.loads(payload)
+            logger.info(
+                "set_takao_setpoint message received (topic=%s, message=%s)", topic, value
+            )
+            get_id = (topic.split("/"))[2]
+            device_id = (get_id.split("_"))[0]
+            endpoint_id = (get_id.split("_"))[1]
+
+            await Takao.put_temperature(
+                tydom_client=self.tydom,
+                device_id=device_id,
+                endpoint_id=endpoint_id,
+                setpoint=str(value),
+            )
+
+        elif "set_takao_hvacMode" in str(topic):
+            value = payload.decode()
+            logger.info(
+                "set_takao_hvacMode message received (topic=%s, message=%s)", topic, value
+            )
+            get_id = (topic.split("/"))[2]
+            device_id = (get_id.split("_"))[0]
+            endpoint_id = (get_id.split("_"))[1]
+
+            await Takao.put_hvac_mode(
+                tydom_client=self.tydom,
+                device_id=device_id,
+                endpoint_id=endpoint_id,
+                hvac_mode=str(value),
             )
 
         elif "set_setpoint" in str(topic):

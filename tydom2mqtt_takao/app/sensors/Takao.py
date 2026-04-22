@@ -5,11 +5,11 @@ logger = logging.getLogger(__name__)
 
 climate_config_topic = "homeassistant/climate/tydom/{id}/config"
 climate_json_attributes_topic = "climate/tydom/{id}/state"
-temperature_command_topic = "climate/tydom/{id}/set_setpoint"
+temperature_command_topic = "climate/tydom/{id}/set_takao_setpoint"
 temperature_state_topic = "climate/tydom/{id}/setpoint"
 current_temperature_topic = "climate/tydom/{id}/temperature"
 mode_state_topic = "climate/tydom/{id}/hvacMode"
-mode_command_topic = "climate/tydom/{id}/set_hvacMode"
+mode_command_topic = "climate/tydom/{id}/set_takao_hvacMode"
 action_topic = "climate/tydom/{id}/action"
 
 
@@ -106,3 +106,23 @@ class Takao:
             self.config["json_attributes_topic"], self.attributes, qos=0, retain=True
         )
         logger.info("Takao climate created / updated : %s %s", self.name, self.id)
+
+    @staticmethod
+    async def put_temperature(tydom_client, device_id, endpoint_id, setpoint):
+        logger.info("Takao setpoint update (device=%s, value=%s)", device_id, setpoint)
+        if setpoint != "":
+            await tydom_client.put_devices_data(device_id, endpoint_id, "setpoint", setpoint)
+
+    @staticmethod
+    async def put_hvac_mode(tydom_client, device_id, endpoint_id, hvac_mode):
+        logger.info("Takao hvac mode update (device=%s, mode=%s)", device_id, hvac_mode)
+        if hvac_mode == "off":
+            await tydom_client.put_devices_data(device_id, endpoint_id, "authorization", "STOP")
+        elif hvac_mode == "cool":
+            await tydom_client.put_devices_data(
+                device_id, endpoint_id, "authorization", "COOLING"
+            )
+        else:
+            await tydom_client.put_devices_data(
+                device_id, endpoint_id, "authorization", "HEATING"
+            )

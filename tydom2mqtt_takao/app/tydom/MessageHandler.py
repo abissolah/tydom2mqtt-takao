@@ -676,6 +676,10 @@ class MessageHandler:
                 is_takao_endpoint = any(
                     data.get("name") == "zclVersion" for data in endpoint["data"]
                 )
+                if is_takao_endpoint:
+                    device_type[unique_id] = "takao"
+
+                is_takao_device = is_takao_endpoint or device_type.get(unique_id) == "takao"
 
                 for elem in endpoint["data"]:
                     element_name = elem["name"]
@@ -684,7 +688,7 @@ class MessageHandler:
                     print_id = name_of_id if len(name_of_id) != 0 else device_id
 
                     if (
-                        is_takao_endpoint
+                        is_takao_device
                         and element_name in deviceTakaoKeywords
                         and element_validity == "upToDate"
                     ):
@@ -692,7 +696,7 @@ class MessageHandler:
                             "device_id": device_id,
                             "endpoint_id": endpoint_id,
                             "id": str(device_id) + "_" + str(endpoint_id),
-                            "name": f"{print_id}_Takao",
+                            "name": print_id if len(str(print_id)) != 0 else f"Takao {device_id}",
                             "device_type": "sensor",
                             element_name: element_value,
                         }
@@ -714,7 +718,7 @@ class MessageHandler:
                         await new_takao_sensor.update()
 
                     if (
-                        is_takao_endpoint
+                        is_takao_device
                         and element_name in deviceTakaoClimateKeywords
                         and element_validity == "upToDate"
                     ):
@@ -723,7 +727,9 @@ class MessageHandler:
                         attr_takao_climate["id"] = str(device_id) + "_" + str(
                             endpoint_id
                         )
-                        attr_takao_climate["name"] = f"{print_id}_Takao"
+                        attr_takao_climate["name"] = (
+                            print_id if len(str(print_id)) != 0 else f"Takao {device_id}"
+                        )
                         attr_takao_climate["device_type"] = "climate"
                         attr_takao_climate[element_name] = element_value
 
