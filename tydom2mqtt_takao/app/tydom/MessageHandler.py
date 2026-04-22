@@ -559,6 +559,16 @@ class MessageHandler:
                 device_type[device_unique_id] = "unknown"
                 device_endpoint[device_unique_id] = i["id_endpoint"]
 
+            # Keep a fallback mapping for any endpoint type not explicitly listed
+            # above (e.g. some HVAC adapters like Takao). This allows us to keep
+            # the friendly Delta Dore name instead of a numeric ID.
+            if device_unique_id not in device_name:
+                device_name[device_unique_id] = i["name"]
+                device_type[device_unique_id] = (
+                    i["last_usage"] if i["last_usage"] != "" else "unknown"
+                )
+                device_endpoint[device_unique_id] = i["id_endpoint"]
+
         logger.debug("Configuration updated")
 
     async def parse_cmeta_data(self, parsed):

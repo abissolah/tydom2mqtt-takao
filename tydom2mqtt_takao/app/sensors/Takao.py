@@ -117,12 +117,18 @@ class Takao:
     async def put_hvac_mode(tydom_client, device_id, endpoint_id, hvac_mode):
         logger.info("Takao hvac mode update (device=%s, mode=%s)", device_id, hvac_mode)
         if hvac_mode == "off":
+            await tydom_client.put_devices_data(device_id, endpoint_id, "thermicLevel", "STOP")
             await tydom_client.put_devices_data(device_id, endpoint_id, "authorization", "STOP")
+            await tydom_client.put_devices_data(device_id, endpoint_id, "hvacMode", "off")
         elif hvac_mode == "cool":
+            await tydom_client.put_devices_data(device_id, endpoint_id, "thermicLevel", "")
             await tydom_client.put_devices_data(
                 device_id, endpoint_id, "authorization", "COOLING"
             )
+            await tydom_client.put_devices_data(device_id, endpoint_id, "hvacMode", "cool")
         else:
+            await tydom_client.put_devices_data(device_id, endpoint_id, "thermicLevel", "")
             await tydom_client.put_devices_data(
                 device_id, endpoint_id, "authorization", "HEATING"
             )
+            await tydom_client.put_devices_data(device_id, endpoint_id, "hvacMode", "heat")
