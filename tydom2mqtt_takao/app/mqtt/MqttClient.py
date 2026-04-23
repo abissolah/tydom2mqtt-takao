@@ -281,6 +281,40 @@ class MqttClient:
                 hvac_mode=str(value),
             )
 
+        elif "set_takao_fanMode" in str(topic):
+            value = payload.decode()
+            logger.info(
+                "set_takao_fanMode message received (topic=%s, message=%s)", topic, value
+            )
+            get_id = (topic.split("/"))[2]
+            device_id = (get_id.split("_"))[0]
+            endpoint_id = (get_id.split("_"))[1]
+
+            await Takao.put_fan_mode(
+                tydom_client=self.tydom,
+                device_id=device_id,
+                endpoint_id=endpoint_id,
+                fan_mode=str(value),
+            )
+
+        elif "set_takao_louverPosition" in str(topic):
+            value = payload.decode()
+            logger.info(
+                "set_takao_louverPosition message received (topic=%s, message=%s)",
+                topic,
+                value,
+            )
+            get_id = (topic.split("/"))[2]
+            device_id = (get_id.split("_"))[0]
+            endpoint_id = (get_id.split("_"))[1]
+
+            await Takao.put_louver_position(
+                tydom_client=self.tydom,
+                device_id=device_id,
+                endpoint_id=endpoint_id,
+                louver_position=str(value),
+            )
+
         elif "set_setpoint" in str(topic):
             value = json.loads(payload)
             logger.info(

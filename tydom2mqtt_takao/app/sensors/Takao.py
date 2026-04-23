@@ -10,6 +10,10 @@ temperature_state_topic = "climate/tydom/{id}/setpoint"
 current_temperature_topic = "climate/tydom/{id}/temperature"
 mode_state_topic = "climate/tydom/{id}/hvacMode"
 mode_command_topic = "climate/tydom/{id}/set_takao_hvacMode"
+fan_mode_state_topic = "climate/tydom/{id}/fan_mode"
+fan_mode_command_topic = "climate/tydom/{id}/set_takao_fanMode"
+swing_mode_state_topic = "climate/tydom/{id}/swing_mode"
+swing_mode_command_topic = "climate/tydom/{id}/set_takao_louverPosition"
 action_topic = "climate/tydom/{id}/action"
 
 
@@ -42,9 +46,21 @@ class Takao:
             "current_temperature_topic": current_temperature_topic.format(id=self.id),
             "mode_state_topic": mode_state_topic.format(id=self.id),
             "mode_command_topic": mode_command_topic.format(id=self.id),
+            "fan_mode_state_topic": fan_mode_state_topic.format(id=self.id),
+            "fan_mode_command_topic": fan_mode_command_topic.format(id=self.id),
+            "fan_modes": ["AUTO", "LOW", "MEDIUM", "HIGH"],
+            "swing_mode_state_topic": swing_mode_state_topic.format(id=self.id),
+            "swing_mode_command_topic": swing_mode_command_topic.format(id=self.id),
+            "swing_modes": [
+                "CLOSED",
+                "QUARTER_OPEN",
+                "HALF_OPEN",
+                "THREE_QUARTERS_OPEN",
+                "OPEN",
+            ],
             "json_attributes_topic": climate_json_attributes_topic.format(id=self.id),
             "action_topic": action_topic.format(id=self.id),
-            "modes": ["off", "heat", "cool"],
+            "modes": ["off", "heat", "cool", "auto"],
             "min_temp": 16,
             "max_temp": 30,
             "temperature_unit": "C",
@@ -63,6 +79,8 @@ class Takao:
         current_temp = self.attributes.get("ambientTemperature")
         setpoint = self.attributes.get("setpoint")
         authorization = self.attributes.get("authorization")
+        fan_mode = self.attributes.get("speedString")
+        swing_mode = self.attributes.get("louverPosition")
 
         if current_temp is not None:
             self.mqtt.mqtt_client.publish(
@@ -90,6 +108,16 @@ class Takao:
         self.mqtt.mqtt_client.publish(
             self.config["mode_state_topic"], hvac_mode, qos=0, retain=True
         )
+
+        if fan_mode is not None:
+            self.mqtt.mqtt_client.publish(
+                self.config["fan_mode_state_topic"], fan_mode, qos=0, retain=True
+            )
+
+        if swing_mode is not None:
+            self.mqtt.mqtt_client.publish(
+                self.config["swing_mode_state_topic"], swing_mode, qos=0, retain=True
+            )
 
         if current_temp is not None and setpoint is not None:
             if hvac_mode == "off":
@@ -126,9 +154,32 @@ class Takao:
                 device_id, endpoint_id, "authorization", "COOLING"
             )
             await tydom_client.put_devices_data(device_id, endpoint_id, "hvacMode", "cool")
+        elif hvac_mode == "auto":
+            await tydom_client.put_devices_data(
+                device_id, endpoint_id, "localMode", "NORMAL"
+            )
+            await tydom_client.put_devices_data(device_id, endpoint_id, "hvacMode", "auto")
         else:
             await tydom_client.put_devices_data(device_id, endpoint_id, "thermicLevel", "")
             await tydom_client.put_devices_data(
                 device_id, endpoint_id, "authorization", "HEATING"
             )
             await tydom_client.put_devices_data(device_id, endpoint_id, "hvacMode", "heat")
+
+    @staticmethod
+    async def put_fan_mode(tydom_client, device_id, endpoint_id, fan_mode):
+        logger.info("Takao fan mode update (device=%s, mode=%s)", device_id, fan_mode)
+        if fan_mode != "":
+            await tydom_client.put_devices_data(device_id, endpoint_id, "speedString", fan_mode)
+
+    @staticmethod
+    async def put_louver_position(tydom_client, device_id, endpoint_id, louver_position):
+        logger.info(
+            "Takao louver position update (device=%s, value=%s)",
+            device_id,
+            louver_position,
+        )
+        if louver_position != "":
+            await tydom_client.put_devices_data(
+                device_id, endpoint_id, "louverPosition", louver_position
+            )
